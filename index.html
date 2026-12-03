@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense & Budget Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; padding: 2rem 1rem; }
+    .box { max-width: 480px; margin: auto; background: #fff; padding: 1.8rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 1.2rem 0; text-align: center; }
+    .pill { background: #f1f5f9; padding: 0.8rem; border-radius: 8px; }
+    .inc { color: #16a34a; font-weight: 700; }
+    .exp { color: #dc2626; font-weight: 700; }
+    form { display: grid; gap: 0.6rem; margin-bottom: 1.2rem; }
+    input, select, button { padding: 0.65rem; border-radius: 8px; border: 1px solid #cbd5e1; }
+    button { background: #0f172a; color: #fff; font-weight: 600; border: none; cursor: pointer; }
+    li { list-style: none; display: flex; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Expense & Budget Tracker</h2>
+    <div class="summary">
+      <div class="pill"><div>Balance</div><strong id="bal">₹0</strong></div>
+      <div class="pill"><div>Income</div><div id="inc" class="inc">₹0</div></div>
+      <div class="pill"><div>Expense</div><div id="exp" class="exp">₹0</div></div>
+    </div>
+    <form onsubmit="addEntry(event)">
+      <input id="title" placeholder="Description (e.g., Stipend, Books)" required />
+      <input id="amount" type="number" min="1" placeholder="Amount in ₹" required />
+      <select id="type">
+        <option value="income">Income (+)</option>
+        <option value="expense">Expense (-)</option>
+      </select>
+      <button type="submit">Add Transaction</button>
+    </form>
+    <ul id="txList"></ul>
+  </div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem("bcs353_budget") || "[]");
+
+    function addEntry(e) {
+      e.preventDefault();
+      items.unshift({
+        title: document.getElementById("title").value.trim(),
+        amount: Number(document.getElementById("amount").value),
+        type: document.getElementById("type").value
+      });
+      e.target.reset();
+      localStorage.setItem("bcs353_budget", JSON.stringify(items));
+      render();
+    }
+
+    function render() {
+      let income = 0, expense = 0;
+      items.forEach(i => i.type === "income" ? income += i.amount : expense += i.amount);
+      document.getElementById("bal").textContent = `₹${income - expense}`;
+      document.getElementById("inc").textContent = `₹${income}`;
+      document.getElementById("exp").textContent = `₹${expense}`;
+      document.getElementById("txList").innerHTML = items.map(i => `
+        <li>
+          <span>${i.title}</span>
+          <strong class="${i.type === 'income' ? 'inc' : 'exp'}">${i.type === 'income' ? '+' : '-'}₹${i.amount}</strong>
+        </li>
+      `).join("");
+    }
+    render();
+  </script>
+</body>
+</html>
